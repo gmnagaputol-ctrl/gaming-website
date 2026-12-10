@@ -8,6 +8,7 @@ import {
   Brain,
   Target,
   type LucideIcon,
+  X,
 } from 'lucide-react';
 
 const games: Array<{
@@ -73,6 +74,14 @@ const games: Array<{
     controls: 'Click the mole before it ducks',
     color: 'from-orange-500 to-amber-700',
     icon: Target,
+  },
+  {
+    to: '/tictactoe',
+    title: 'Tic-Tac-Toe',
+    description: 'Three in a row wins the game. Play against the AI or challenge a friend.',
+    controls: 'Click any cell to place your mark',
+    color: 'from-cyan-500 to-blue-700',
+    icon: X,
   },
 ];
 
