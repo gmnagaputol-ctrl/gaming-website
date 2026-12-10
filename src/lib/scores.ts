@@ -1,4 +1,4 @@
-export type GameKey = 'snake' | 'pong' | 'breakout' | '2048' | 'minesweeper' | 'memory' | 'whack';
+export type GameKey = 'snake' | 'pong' | 'breakout' | '2048' | 'minesweeper' | 'memory' | 'whack' | 'tictactoe';
 
 export interface ScoreEntry {
   name: string;

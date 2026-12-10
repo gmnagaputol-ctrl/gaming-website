@@ -11,6 +11,7 @@ const gameLabels: Record<ScoreEntry['game'], string> = {
   minesweeper: 'Minesweeper',
   memory: 'Memory Match',
   whack: 'Whack-a-Mole',
+  tictactoe: 'Tic-Tac-Toe',
 };
 
 export default function Leaderboard() {
