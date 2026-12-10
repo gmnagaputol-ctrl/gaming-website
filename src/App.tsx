@@ -8,6 +8,7 @@ import BreakoutGame from './games/BreakoutGame';
 import Game2048 from './games/2048Game';
 import MinesweeperGame from './games/MinesweeperGame';
 import MemoryGame from './games/MemoryGame';
+import TicTacToeGame from './games/TicTacToeGame';
 import WhackAMoleGame from './games/WhackAMoleGame';
 
 const navLinks = [
@@ -68,7 +69,8 @@ export default function App() {
           <Route path="/memory" element={<MemoryGame />} />
           <Route path="/whack-a-mole" element={<WhackAMoleGame />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/tictactoe" element={<TicTacToeGame />} />
+<Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
