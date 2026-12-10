@@ -1,300 +1,325 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { submitScore } from '../lib/scores';
 
-interface Brick {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  destroyed: boolean;
-  color: string;
-}
+const W = 800;
+const H = 500;
+const BALL = 10;
+const PADDLE_W = 110;
+const PADDLE_H = 14;
+const PADDLE_Y = H - 24;
+const TICK_MS = 16;
+const ROWS = 5;
+const COLS = 10;
+const MARGIN = 10;
+const BRICK_H = 26;
+const TOP_OFFSET = 50;
 
-interface Score {
-  score: number;
-  lives: number;
+type Brick = { x: number; y: number; w: number; h: number; color: string; alive: boolean };
+type PowerUp = { x: number; y: number; vy: number; active: boolean };
+
+const COLORS = ['#f0455c', '#ff8c42', '#ffd166', '#38e07a', '#4cc9f0'];
+
+function buildBricks(): Brick[] {
+  const brickW = (W - MARGIN * 2 - (COLS - 1) * 4) / COLS;
+  const bricks: Brick[] = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      bricks.push({
+        x: MARGIN + c * (brickW + 4),
+        y: TOP_OFFSET + r * (BRICK_H + 4),
+        w: brickW,
+        h: BRICK_H,
+        color: COLORS[r],
+        alive: true,
+      });
+    }
+  }
+  return bricks;
 }
 
 export default function BreakoutGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const navigate = useNavigate();
-
-  // Game state
-  const [score, setScore] = useState<Score>({ score: 0, lives: 3 });
-  const [ball, setBall] = useState({ x: 400, y: 300 });
-  const [ballVelocity, setBallVelocity] = useState({ x: 5, y: -5 });
-  const [paddleY, setPaddleY] = useState(340);
+  const [score, setScore] = useState(0);
+  const [lives, setLives] = useState(3);
   const [gameOver, setGameOver] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [bricks, setBricks] = useState<Brick[]>([]);
-  const [powerUp, setPowerUp] = useState<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
 
-  const canvasWidth = 800;
-  const canvasHeight = 500;
-  const ballSize = 10;
-  const paddleWidth = 120;
-  const paddleHeight = 20;
+  const state = useRef({
+    paddleX: W / 2 - PADDLE_W / 2,
+    ball: { x: W / 2, y: H - 60, vx: 4, vy: -4 },
+    bricks: buildBricks(),
+    powerUps: [] as PowerUp[],
+    score: 0,
+    lives: 3,
+    over: false,
+    paused: false,
+    keys: { left: false, right: false },
+  });
+  const savedRef = useRef(false);
 
-  // Initialize bricks
-  const initBricks = useCallback(() => {
-    const rows = 5;
-    const cols = 10;
-    const brickWidth = (canvasWidth - 20) / cols;
-    const brickHeight = 30;
-    const colors = ['#ff0000', '#ff6600', '#ffcc00', '#00ff00', '#0066ff'];
-    const newBricks: Brick[] = [];
+  const resetMatch = () => {
+    const s = state.current;
+    s.paddleX = W / 2 - PADDLE_W / 2;
+    s.ball = { x: W / 2, y: H - 60, vx: 4, vy: -4 };
+    s.bricks = buildBricks();
+    s.powerUps = [];
+    s.score = 0;
+    s.lives = 3;
+    s.over = false;
+    s.paused = false;
+    setScore(0);
+    setLives(3);
+    setGameOver(false);
+    setPaused(false);
+  };
 
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        const color = colors[row % colors.length];
-        newBricks.push({
-          x: 10 + col * brickWidth,
-          y: 50 + row * brickHeight,
-          width: brickWidth,
-          height: brickHeight,
-          destroyed: false,
-          color,
-        });
-      }
-    }
-    setBricks(newBricks);
-  }, [canvasWidth]);
-
-  const checkBallBrickCollision = useCallback((ballX: number, ballY: number) => {
-    let brickHit = null;
-    bricks.forEach((brick) => {
-      if (!brick.destroyed &&
-          ballX > brick.x &&
-          ballX < brick.x + brick.width &&
-          ballY > brick.y &&
-          ballY < brick.y + brick.height) {
-        brickHit = brick;
-      }
-    });
-    return brickHit;
-  }, [bricks]);
-
-  const moveBall = useCallback(() => {
-    if (gameOver || paused) return;
-
-    setBall(prev => {
-      let newX = prev.x + ballVelocity.x;
-      let newY = prev.y + ballVelocity.y;
-
-      // Ball collision with walls
-      if (newX < 0 || newX > canvasWidth - ballSize) {
-        setBallVelocity(prev => ({ ...prev, x: -prev.x }));
-        newX = Math.max(0, Math.min(newX, canvasWidth - ballSize));
-      }
-      if (newY < 0) {
-        setBallVelocity(prev => ({ ...prev, y: -prev.y }));
-        newY = 5;
-      }
-
-      // Ball collision with paddle
-      if (
-        newX > paddleY &&
-        newX < paddleY + paddleWidth &&
-        newY > canvasHeight - paddleHeight - ballSize
-      ) {
-        setBallVelocity(prev => ({
-          ...prev,
-          y: -Math.abs(prev.y) - 2,
-          x: ((newX - paddleY) - paddleWidth / 2) / (paddleWidth / 2) * 8
-        }));
-      }
-
-      // Check brick collision
-      const brickHit = checkBallBrickCollision(newX, newY);
-      if (brickHit) {
-        setBallVelocity(prev => ({ ...prev, y: -prev.y }));
-        setScore(prev => ({ ...prev, score: prev.score + 10 }));
-        brickHit.destroyed = true;
-
-        // Check for power-up drop
-        if (Math.random() < 0.1) {
-          setPowerUp({ x: brickHit.x + brickHit.width / 2, y: brickHit.y + brickHit.height / 2, active: true });
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      const s = state.current;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        s.keys.left = true;
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        s.keys.right = true;
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        if (s.over) {
+          resetMatch();
+          savedRef.current = false;
+        } else {
+          s.paused = !s.paused;
+          setPaused(s.paused);
         }
       }
-
-      return { x: newX, y: newY };
-    });
-  }, [ballVelocity, gameOver, paused, paddleY, checkBallBrickCollision]);
-
-  const movePaddle = useCallback((direction: 'left' | 'right') => {
-    setPaddleY(prev => {
-      const newX = direction === 'left' ? prev - 8 : prev + 8;
-      return Math.max(0, Math.min(newX, canvasWidth - paddleWidth));
-    });
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') state.current.keys.left = false;
+      if (e.key === 'ArrowRight') state.current.keys.right = false;
+    };
+    document.addEventListener('keydown', down);
+    document.addEventListener('keyup', up);
+    return () => {
+      document.removeEventListener('keydown', down);
+      document.removeEventListener('keyup', up);
+    };
   }, []);
 
-  // Keyboard controls
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (gameOver) {
-        if (e.key === ' ') {
-          initBricks();
-          setScore({ score: 0, lives: 3 });
-          setBall({ x: canvasWidth / 2, y: canvasHeight / 2 });
-          setBallVelocity({ x: 5, y: -5 });
-          setPaddleY(340);
-          setGameOver(false);
-          setPaused(false);
-          setPowerUp({ x: 0, y: 0, active: false });
+    const id = setInterval(() => {
+      const s = state.current;
+      if (s.paused || s.over) return;
+
+      const speed = 9;
+      if (s.keys.left) s.paddleX -= speed;
+      if (s.keys.right) s.paddleX += speed;
+      s.paddleX = Math.max(0, Math.min(s.paddleX, W - PADDLE_W));
+
+      const b = s.ball;
+      b.x += b.vx;
+      b.y += b.vy;
+
+      // Walls
+      if (b.x < 0) {
+        b.x = 0;
+        b.vx = Math.abs(b.vx);
+      } else if (b.x > W - BALL) {
+        b.x = W - BALL;
+        b.vx = -Math.abs(b.vx);
+      }
+      if (b.y < 0) {
+        b.y = 0;
+        b.vy = Math.abs(b.vy);
+      }
+
+      // Paddle
+      if (
+        b.vy > 0 &&
+        b.y + BALL >= PADDLE_Y &&
+        b.y + BALL <= PADDLE_Y + PADDLE_H + 6 &&
+        b.x + BALL >= s.paddleX &&
+        b.x <= s.paddleX + PADDLE_W
+      ) {
+        const rel = (b.x + BALL / 2 - (s.paddleX + PADDLE_W / 2)) / (PADDLE_W / 2);
+        b.vy = -Math.abs(b.vy) - 0.5;
+        b.vx = rel * 6;
+        b.y = PADDLE_Y - BALL;
+      }
+
+      // Bricks
+      for (const brick of s.bricks) {
+        if (!brick.alive) continue;
+        if (
+          b.x + BALL > brick.x &&
+          b.x < brick.x + brick.w &&
+          b.y + BALL > brick.y &&
+          b.y < brick.y + brick.h
+        ) {
+          brick.alive = false;
+          s.score += 10;
+          setScore(s.score);
+          const fromTop = b.y + BALL / 2 < brick.y + brick.h / 2;
+          b.vy = fromTop ? Math.abs(b.vy) : -Math.abs(b.vy);
+          if (Math.random() < 0.08) {
+            s.powerUps.push({
+              x: brick.x + brick.w / 2,
+              y: brick.y + brick.h / 2,
+              vy: 2.5,
+              active: true,
+            });
+          }
+          break;
         }
-        return;
       }
 
-      switch (e.key) {
-        case 'ArrowLeft':
-          movePaddle('left');
-          break;
-        case 'ArrowRight':
-          movePaddle('right');
-          break;
-        case ' ':
-          setPaused(!paused);
-          break;
+      // Power-ups falling
+      for (const p of s.powerUps) {
+        if (!p.active) continue;
+        p.y += p.vy;
+        if (
+          p.y > PADDLE_Y - 6 &&
+          p.y < PADDLE_Y + PADDLE_H + 10 &&
+          p.x > s.paddleX - 10 &&
+          p.x < s.paddleX + PADDLE_W + 10
+        ) {
+          p.active = false;
+          s.score += 50;
+          s.lives = Math.min(s.lives + 1, 5);
+          setScore(s.score);
+          setLives(s.lives);
+        }
       }
-    };
+      s.powerUps = s.powerUps.filter((p) => p.active && p.y < H + 20);
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [gameOver, paused, movePaddle]);
-
-  // Paddle follow power-up
-  useEffect(() => {
-    if (powerUp.active) {
-      const dx = powerUp.x - (paddleY + paddleWidth / 2);
-      if (Math.abs(dx) > 2) {
-        setPaddleY(prev => prev + Math.sign(dx) * 4);
+      // Ball lost
+      if (b.y > H + BALL) {
+        s.lives -= 1;
+        setLives(s.lives);
+        if (s.lives <= 0) {
+          s.over = true;
+          setGameOver(true);
+          if (!savedRef.current) {
+            submitScore({
+              name: 'Player',
+              score: s.score,
+              game: 'breakout',
+              date: new Date().toISOString().slice(0, 10),
+            });
+            savedRef.current = true;
+          }
+        } else {
+          b.x = W / 2;
+          b.y = H - 60;
+          b.vx = 4;
+          b.vy = -4;
+          s.paddleX = W / 2 - PADDLE_W / 2;
+        }
       }
-    }
-  }, [powerUp, paddleY]);
 
-  // Remove power-up when collected
-  const collectPowerUp = useCallback(() => {
-    if (powerUp.active &&
-        ball.x > powerUp.x - 20 &&
-        ball.x < powerUp.x + 20 &&
-        ball.y > powerUp.y - 20 &&
-        ball.y < powerUp.y + 20) {
-      setPowerUp({ x: 0, y: 0, active: false });
-      // Give extra life or points
-      setScore(prev => ({ ...prev, score: prev.score + 50, lives: Math.min(prev.lives + 1, 5) }));
-    }
-  }, [powerUp, ball]);
+      // Level complete
+      if (!s.bricks.some((brick) => brick.alive)) {
+        s.score += 1000;
+        setScore(s.score);
+        s.bricks = buildBricks();
+        const boost = Math.abs(b.vx) + 1;
+        b.vx = b.vx > 0 ? boost : -boost;
+        b.vy = Math.min(Math.abs(b.vy) + 0.5, 9);
+        if (b.vy > 0) b.vy = -b.vy;
+      }
+    }, TICK_MS);
+    return () => clearInterval(id);
+  }, []);
 
-  // Check if all bricks destroyed
-  const checkLevelComplete = useCallback(() => {
-    if (!bricks.some((brick) => !brick.destroyed)) {
-      setScore(prev => ({ ...prev, score: prev.score + 1000 }));
-      initBricks();
-      setBallVelocity(prev => ({ ...prev, x: prev.x > 0 ? 8 : -8 }));
-    }
-  }, [bricks]);
-
-  // Game loop
-  useEffect(() => {
-    const interval = setInterval(() => {
-      moveBall();
-      collectPowerUp();
-      checkLevelComplete();
-    }, 16);
-    return () => clearInterval(interval);
-  }, [moveBall, collectPowerUp, checkLevelComplete]);
-
-  // Draw game
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Clear canvas
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+    const s = state.current;
+    ctx.fillStyle = '#0a0f1e';
+    ctx.fillRect(0, 0, W, H);
 
-    // Draw bricks
-    bricks.forEach((brick) => {
-      if (!brick.destroyed) {
-        ctx.fillStyle = brick.color;
-        ctx.fillRect(brick.x, brick.y, brick.width, brick.height);
-      }
-    });
+    for (const brick of s.bricks) {
+      if (!brick.alive) continue;
+      ctx.fillStyle = brick.color;
+      ctx.fillRect(brick.x, brick.y, brick.w, brick.h);
+    }
 
-    // Draw paddle
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(paddleY, canvasHeight - paddleHeight, paddleWidth, paddleHeight);
+    ctx.fillStyle = '#e5e7eb';
+    ctx.fillRect(s.paddleX, PADDLE_Y, PADDLE_W, PADDLE_H);
 
-    // Draw ball
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(ball.x, ball.y, ballSize, ballSize);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(s.ball.x, s.ball.y, BALL, BALL);
 
-    // Draw power-up
-    if (powerUp.active) {
-      ctx.fillStyle = '#ffff00';
+    for (const p of s.powerUps) {
+      ctx.fillStyle = '#ffd166';
       ctx.beginPath();
-      ctx.arc(powerUp.x, powerUp.y, 10, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.font = '12px monospace';
-      ctx.fillText('+', powerUp.x - 4, powerUp.y + 14);
+      ctx.fillStyle = '#0a0f1e';
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('+', p.x, p.y + 4);
+      ctx.textAlign = 'left';
     }
 
-    // Draw score and lives
-    ctx.fillStyle = '#fff';
-    ctx.font = '24px monospace';
-    ctx.fillText(`Score: ${score.score}`, 10, 30);
-    ctx.fillText(`Lives: ${score.lives}`, 10, 60);
+    ctx.fillStyle = '#e5e7eb';
+    ctx.font = '18px "Courier New", monospace';
+    ctx.fillText(`SCORE ${s.score}`, 12, 28);
 
-    // Draw pause overlay
-    if (paused && !gameOver) {
-      ctx.fillStyle = 'rgba(255,255,255,0.3)';
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-      ctx.fillStyle = '#fff';
-      ctx.font = '40px monospace';
-      ctx.fillText('PAUSED', canvasWidth / 2 - 60, canvasHeight / 2);
+    if (s.paused && !s.over) {
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#facc15';
+      ctx.font = '30px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('PAUSED', W / 2, H / 2);
+      ctx.textAlign = 'left';
     }
 
-    // Draw game over
-    if (gameOver) {
-      ctx.fillStyle = '#ff0000';
-      ctx.font = '40px monospace';
-      ctx.fillText('GAME OVER', canvasWidth / 2 - 80, canvasHeight / 2 - 40);
-      ctx.fillStyle = '#fff';
-      ctx.font = '20px monospace';
-      ctx.fillText(`Final Score: ${score.score}`, canvasWidth / 2 - 80, canvasHeight / 2);
-      ctx.fillText('Press space to restart', canvasWidth / 2 - 100, canvasHeight / 2 + 40);
+    if (s.over) {
+      ctx.fillStyle = 'rgba(0,0,0,0.7)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#f0455c';
+      ctx.font = '34px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('GAME OVER', W / 2, H / 2 - 12);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '16px "Courier New", monospace';
+      ctx.fillText(`Final score: ${s.score} — press SPACE to restart`, W / 2, H / 2 + 24);
+      ctx.textAlign = 'left';
     }
-  }, [ball, paddleY, score, bricks, paused, gameOver, powerUp]);
+  }, [score, lives, gameOver, paused]);
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-gray-900 text-white">
-      <h1 className="text-4xl font-display mb-4">Breakout</h1>
-      <div className="relative">
-        <canvas
-          ref={canvasRef}
-        width={canvasWidth}
-        height={canvasHeight}
-          className="border border-gray-600"
-        />
-        <div className="absolute top-2 right-2 text-sm text-gray-400">
-          <div>Arrow keys to move, space to pause</div>
-          <div>Destroy all bricks to level up!</div>
-        </div>
+    <div className="flex flex-col items-center py-6">
+      <h1 className="font-display text-3xl text-fuchsia-400 mb-4">BREAKOUT</h1>
+      <canvas
+        ref={canvasRef}
+        width={W}
+        height={H}
+        className="rounded-lg border border-gray-700 bg-[#0a0f1e] max-w-full"
+        aria-label="Breakout game board"
+      />
+      <div className="flex gap-8 mt-3 font-display text-sm">
+        <span>
+          Score: <span className="text-cyan-300">{score}</span>
+        </span>
+        <span>
+          Lives: <span className="text-yellow-400">{lives}</span>
+        </span>
       </div>
-      <div className="mt-4 text-xl font-display">
-        <span className="text-yellow-400">Lives: {score.lives}</span>
-      </div>
-      <button
-        onClick={() => navigate('/games')}
-        className="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded font-display"
+      <p className="text-gray-500 text-sm mt-3">
+        Arrow keys to move · Space to pause / restart · Catch the yellow power-ups
+      </p>
+      <Link
+        to="/"
+        className="mt-4 px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm transition-colors"
       >
-        Back to Games
-      </button>
+        Back to Home
+      </Link>
     </div>
   );
 }
