@@ -7,6 +7,10 @@ const gameLabels: Record<ScoreEntry['game'], string> = {
   snake: 'Snake',
   pong: 'Pong',
   breakout: 'Breakout',
+  '2048': '2048',
+  minesweeper: 'Minesweeper',
+  memory: 'Memory Match',
+  whack: 'Whack-a-Mole',
 };
 
 export default function Leaderboard() {
@@ -51,7 +55,7 @@ export default function Leaderboard() {
                   <p className="font-display text-sm truncate text-white">{entry.name}</p>
                   <p className="text-xs text-gray-500 flex items-center gap-1">
                     <Gamepad2 className="w-3 h-3" aria-hidden="true" />
-                    {gameLabels[entry.game]} · {entry.date}
+                    {gameLabels[entry.game] ?? entry.game} · {entry.date}
                   </p>
                 </div>
                 <span className="font-display text-lg text-cyan-300">

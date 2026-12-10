@@ -1,16 +1,24 @@
 import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
-import { Home as HomeIcon, Gamepad2, Trophy } from 'lucide-react';
+import { Home as HomeIcon, Gamepad2, Trophy, Hash, Bomb, Brain, Target } from 'lucide-react';
 import Home from './pages/Home';
 import Leaderboard from './pages/Leaderboard';
 import SnakeGame from './games/SnakeGame';
 import PongGame from './games/PongGame';
 import BreakoutGame from './games/BreakoutGame';
+import Game2048 from './games/2048Game';
+import MinesweeperGame from './games/MinesweeperGame';
+import MemoryGame from './games/MemoryGame';
+import WhackAMoleGame from './games/WhackAMoleGame';
 
 const navLinks = [
   { to: '/', label: 'Home', icon: HomeIcon },
   { to: '/snake', label: 'Snake', icon: Gamepad2 },
   { to: '/pong', label: 'Pong', icon: Gamepad2 },
   { to: '/breakout', label: 'Breakout', icon: Gamepad2 },
+  { to: '/2048', label: '2048', icon: Hash },
+  { to: '/minesweeper', label: 'Mines', icon: Bomb },
+  { to: '/memory', label: 'Memory', icon: Brain },
+  { to: '/whack-a-mole', label: 'Whack', icon: Target },
   { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
 ];
 
@@ -55,13 +63,17 @@ export default function App() {
           <Route path="/snake" element={<SnakeGame />} />
           <Route path="/pong" element={<PongGame />} />
           <Route path="/breakout" element={<BreakoutGame />} />
+          <Route path="/2048" element={<Game2048 />} />
+          <Route path="/minesweeper" element={<MinesweeperGame />} />
+          <Route path="/memory" element={<MemoryGame />} />
+          <Route path="/whack-a-mole" element={<WhackAMoleGame />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
       <footer className="border-t border-gray-800 py-6 text-center text-sm text-gray-500">
-        Arcade Hub — play Snake, Pong &amp; Breakout
+        Arcade Hub — 7 cabinets, endless reruns
       </footer>
     </div>
   );

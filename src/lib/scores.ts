@@ -1,7 +1,9 @@
+export type GameKey = 'snake' | 'pong' | 'breakout' | '2048' | 'minesweeper' | 'memory' | 'whack';
+
 export interface ScoreEntry {
   name: string;
   score: number;
-  game: 'snake' | 'pong' | 'breakout';
+  game: GameKey;
   date: string;
 }
 
@@ -14,6 +16,10 @@ const seed: ScoreEntry[] = [
   { name: 'Mossy', score: 42, game: 'snake', date: '2025-02-01' },
   { name: 'Zippy', score: 38, game: 'snake', date: '2025-02-03' },
   { name: 'Ace', score: 11, game: 'pong', date: '2025-02-10' },
+  { name: 'TileWizard', score: 2048, game: '2048', date: '2025-02-14' },
+  { name: 'DefuseMe', score: 850, game: 'minesweeper', date: '2025-02-14' },
+  { name: 'MindReader', score: 410, game: 'memory', date: '2025-02-15' },
+  { name: 'MoleWhacker', score: 18, game: 'whack', date: '2025-02-15' },
 ];
 
 export function loadScores(): ScoreEntry[] {
