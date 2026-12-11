@@ -12,6 +12,9 @@ const gameLabels: Record<ScoreEntry['game'], string> = {
   memory: 'Memory Match',
   whack: 'Whack-a-Mole',
   tictactoe: 'Tic-Tac-Toe',
+  flappy: 'Flappy Bird',
+  tetris: 'Tetris',
+  'space-invaders': 'Space Invaders',
 };
 
 export default function Leaderboard() {

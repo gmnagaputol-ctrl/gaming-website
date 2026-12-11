@@ -7,8 +7,11 @@ import {
   Bomb,
   Brain,
   Target,
+  Box,
+  Bird,
+  Rocket,
+  Grid,
   type LucideIcon,
-  X,
 } from 'lucide-react';
 
 const games: Array<{
@@ -22,10 +25,34 @@ const games: Array<{
   {
     to: '/snake',
     title: 'Snake',
-    description: 'Eat, grow, and don\u2019t bite yourself. Classic arcade action on a 20-grid arena.',
+    description: 'Eat, grow, and don’t bite yourself. Classic arcade action on a 20-grid arena.',
     controls: 'Arrow keys to move · Space to pause / restart',
     color: 'from-green-500 to-emerald-700',
     icon: Gamepad2,
+  },
+  {
+    to: '/tetris',
+    title: 'Tetris',
+    description: 'Stack falling blocks, complete lines, and clear the board before it fills up!',
+    controls: 'Arrow keys to move and rotate · Down to drop',
+    color: 'from-blue-600 to-indigo-800',
+    icon: Box,
+  },
+  {
+    to: '/space-invaders',
+    title: 'Space Invaders',
+    description: 'Defend Earth from waves of descending alien invaders in this arcade shooter.',
+    controls: 'Arrow keys to move · Space to shoot',
+    color: 'from-red-600 to-rose-800',
+    icon: Rocket,
+  },
+  {
+    to: '/flappy',
+    title: 'Flappy Bird',
+    description: 'Flap your wings and dodge between retro green pipes to beat high scores.',
+    controls: 'Space / Up Arrow to flap',
+    color: 'from-yellow-500 to-amber-700',
+    icon: Bird,
   },
   {
     to: '/pong',
@@ -80,8 +107,8 @@ const games: Array<{
     title: 'Tic-Tac-Toe',
     description: 'Three in a row wins the game. Play against the AI or challenge a friend.',
     controls: 'Click any cell to place your mark',
-    color: 'from-cyan-500 to-blue-700',
-    icon: X,
+    color: 'from-teal-500 to-emerald-700',
+    icon: Grid,
   },
 ];
 
@@ -93,7 +120,7 @@ export default function Home() {
           Welcome to Arcade Hub
         </h1>
         <p className="text-xl text-gray-400">
-          Pick a cabinet and start playing. Seven classics, zero waiting.
+          Pick a cabinet and start playing. {games.length} classic 2D games, zero waiting.
         </p>
       </section>
 
