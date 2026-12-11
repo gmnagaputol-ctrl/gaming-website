@@ -1,5 +1,8 @@
 import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
-import { Home as HomeIcon, Gamepad2, Trophy, Hash, Bomb, Brain, Target, Box, Bird, Rocket, Grid } from 'lucide-react';
+import { Home as HomeIcon, Gamepad2, Trophy, Hash, Bomb, Brain, Target, Box, Bird, Rocket, Grid, Dices, Cloud, Type, Rabbit, Zap, Music, Scissors } from 'lucide-react';
+import AsteroidsGame from './games/AsteroidsGame';
+import SimonGame from './games/SimonGame';
+import RockPaperScissorsGame from './games/RockPaperScissorsGame';
 import Home from './pages/Home';
 import Leaderboard from './pages/Leaderboard';
 import SnakeGame from './games/SnakeGame';
@@ -13,6 +16,10 @@ import WhackAMoleGame from './games/WhackAMoleGame';
 import FlappyBirdGame from './games/FlappyBirdGame';
 import TetrisGame from './games/TetrisGame';
 import SpaceInvadersGame from './games/SpaceInvadersGame';
+import DinoRunnerGame from './games/DinoRunnerGame';
+import ConnectFourGame from './games/ConnectFourGame';
+import DoodleJumpGame from './games/DoodleJumpGame';
+import WordleGame from './games/WordleGame';
 
 const navLinks = [
   { to: '/', label: 'Home', icon: HomeIcon },
@@ -27,6 +34,13 @@ const navLinks = [
   { to: '/minesweeper', label: 'Mines', icon: Bomb },
   { to: '/memory', label: 'Memory', icon: Brain },
   { to: '/whack-a-mole', label: 'Whack', icon: Target },
+  { to: '/connect4', label: 'C4', icon: Dices },
+  { to: '/dino', label: 'Dino', icon: Rabbit },
+  { to: '/doodle', label: 'Doodle', icon: Cloud },
+  { to: '/wordle', label: 'Wordle', icon: Type },
+  { to: '/asteroids', label: 'Asteroids', icon: Zap },
+  { to: '/simon', label: 'Simon', icon: Music },
+  { to: '/rock-paper-scissors', label: 'RPS', icon: Scissors },
   { to: '/leaderboard', label: 'Scores', icon: Trophy },
 ];
 
@@ -79,6 +93,13 @@ export default function App() {
           <Route path="/flappy" element={<FlappyBirdGame />} />
           <Route path="/tetris" element={<TetrisGame />} />
           <Route path="/space-invaders" element={<SpaceInvadersGame />} />
+          <Route path="/connect4" element={<ConnectFourGame />} />
+          <Route path="/dino" element={<DinoRunnerGame />} />
+          <Route path="/doodle" element={<DoodleJumpGame />} />
+          <Route path="/wordle" element={<WordleGame />} />
+          <Route path="/asteroids" element={<AsteroidsGame />} />
+          <Route path="/simon" element={<SimonGame />} />
+          <Route path="/rock-paper-scissors" element={<RockPaperScissorsGame />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

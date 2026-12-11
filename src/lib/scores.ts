@@ -9,7 +9,14 @@ export type GameKey =
   | 'tictactoe'
   | 'flappy'
   | 'tetris'
-  | 'space-invaders';
+  | 'space-invaders'
+  | 'dino'
+  | 'connect4'
+  | 'doodle'
+  | 'wordle'
+  | 'asteroids'
+  | 'simon'
+  | 'rock-paper-scissors';
 
 export interface ScoreEntry {
   name: string;
@@ -34,6 +41,10 @@ const seed: ScoreEntry[] = [
   { name: 'BlockMaster', score: 3400, game: 'tetris', date: '2025-02-16' },
   { name: 'SpaceAce', score: 2200, game: 'space-invaders', date: '2025-02-16' },
   { name: 'FlappyPro', score: 54, game: 'flappy', date: '2025-02-16' },
+  { name: 'DinoDasher', score: 680, game: 'dino', date: '2025-02-18' },
+  { name: 'FourInRow', score: 4, game: 'connect4', date: '2025-02-18' },
+  { name: 'BouncyJump', score: 920, game: 'doodle', date: '2025-02-19' },
+  { name: 'WordWizard', score: 400, game: 'wordle', date: '2025-02-19' },
 ];
 
 export function loadScores(): ScoreEntry[] {

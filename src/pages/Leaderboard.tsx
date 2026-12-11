@@ -15,6 +15,13 @@ const gameLabels: Record<ScoreEntry['game'], string> = {
   flappy: 'Flappy Bird',
   tetris: 'Tetris',
   'space-invaders': 'Space Invaders',
+  dino: 'Dino Runner',
+  connect4: 'Connect Four',
+  doodle: 'Doodle Jump',
+  wordle: 'Word Hunt',
+  asteroids: 'Asteroids',
+  simon: 'Simon Says',
+  'rock-paper-scissors': 'Rock Paper Scissors',
 };
 
 export default function Leaderboard() {
