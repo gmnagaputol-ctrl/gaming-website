@@ -56,7 +56,7 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2 font-display text-lg text-cyan-400 shrink-0">
             <Gamepad2 className="w-6 h-6" aria-hidden="true" />
-            Arcade Hub
+            Geordan Arcade for Fun
           </Link>
           <nav aria-label="Main navigation" className="flex items-center gap-1 overflow-x-auto py-2">
             {navLinks.map(({ to, label, icon: Icon }) => (
@@ -106,7 +106,7 @@ export default function App() {
       </main>
 
       <footer className="border-t border-gray-800 py-6 text-center text-sm text-gray-500">
-        Arcade Hub — Ultimate Retro Gaming Collection
+        Geordan Arcade for Fun — Ultimate Retro Gaming Collection
       </footer>
     </div>
   );

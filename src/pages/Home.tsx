@@ -180,7 +180,7 @@ export default function Home() {
     <div>
       <section className="text-center py-10">
         <h1 className="font-display text-4xl md:text-5xl text-cyan-400 mb-4">
-          Welcome to Arcade Hub
+          Welcome to Geordan Arcade for Fun
         </h1>
         <p className="text-xl text-gray-400">
           Pick a cabinet and start playing. {games.length} classic 2D games, zero waiting.
