@@ -18,7 +18,10 @@ export type GameKey =
   | 'simon'
   | 'rock-paper-scissors'
   | 'pacman'
-  | 'sudoku';
+  | 'sudoku'
+  | 'blackjack'
+  | 'frogger'
+  | 'pinball';
 
 export interface ScoreEntry {
   name: string;
@@ -47,6 +50,11 @@ const seed: ScoreEntry[] = [
   { name: 'FourInRow', score: 4, game: 'connect4', date: '2025-02-18' },
   { name: 'BouncyJump', score: 920, game: 'doodle', date: '2025-02-19' },
   { name: 'WordWizard', score: 400, game: 'wordle', date: '2025-02-19' },
+  { name: 'WakaMaster', score: 4850, game: 'pacman', date: '2025-02-20' },
+  { name: 'GridGenius', score: 1250, game: 'sudoku', date: '2025-02-20' },
+  { name: 'HighRoller', score: 3500, game: 'blackjack', date: '2025-02-21' },
+  { name: 'LilyHopper', score: 1120, game: 'frogger', date: '2025-02-21' },
+  { name: 'BumperKing', score: 18450, game: 'pinball', date: '2025-02-22' },
 ];
 
 export function loadScores(): ScoreEntry[] {
