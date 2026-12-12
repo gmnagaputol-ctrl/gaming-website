@@ -24,6 +24,9 @@ const gameLabels: Record<ScoreEntry['game'], string> = {
   'rock-paper-scissors': 'Rock Paper Scissors',
   pacman: 'Pac-Man',
   sudoku: 'Sudoku',
+  blackjack: 'Blackjack',
+  frogger: 'Frogger',
+  pinball: 'Pinball',
 };
 
 export default function Leaderboard() {
