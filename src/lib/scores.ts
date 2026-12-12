@@ -16,7 +16,9 @@ export type GameKey =
   | 'wordle'
   | 'asteroids'
   | 'simon'
-  | 'rock-paper-scissors';
+  | 'rock-paper-scissors'
+  | 'pacman'
+  | 'sudoku';
 
 export interface ScoreEntry {
   name: string;
