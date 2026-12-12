@@ -18,6 +18,8 @@ import {
   Zap,
   Music,
   Scissors,
+  Play,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -27,7 +29,9 @@ const games: Array<{
   description: string;
   controls: string;
   color: string;
+  image: string;
   icon: LucideIcon;
+  tag?: string;
 }> = [
   {
     to: '/snake',
@@ -35,7 +39,9 @@ const games: Array<{
     description: 'Eat, grow, and don’t bite yourself. Classic arcade action on a 20-grid arena.',
     controls: 'Arrow keys to move · Space to pause / restart',
     color: 'from-green-500 to-emerald-700',
+    image: '/images/snake.png',
     icon: Gamepad2,
+    tag: 'Classic',
   },
   {
     to: '/tetris',
@@ -43,7 +49,9 @@ const games: Array<{
     description: 'Stack falling blocks, complete lines, and clear the board before it fills up!',
     controls: 'Arrow keys to move and rotate · Down to drop',
     color: 'from-blue-600 to-indigo-800',
+    image: '/images/tetris.png',
     icon: Box,
+    tag: 'Classic',
   },
   {
     to: '/space-invaders',
@@ -51,7 +59,9 @@ const games: Array<{
     description: 'Defend Earth from waves of descending alien invaders in this arcade shooter.',
     controls: 'Arrow keys to move · Space to shoot',
     color: 'from-red-600 to-rose-800',
+    image: '/images/invaders.png',
     icon: Rocket,
+    tag: 'Shooter',
   },
   {
     to: '/flappy',
@@ -59,7 +69,9 @@ const games: Array<{
     description: 'Flap your wings and dodge between retro green pipes to beat high scores.',
     controls: 'Space / Up Arrow to flap',
     color: 'from-yellow-500 to-amber-700',
+    image: '/images/flappy.png',
     icon: Bird,
+    tag: 'Reflex',
   },
   {
     to: '/pong',
@@ -67,7 +79,9 @@ const games: Array<{
     description: 'Paddle duel — keep the rally alive and drop your opponent first.',
     controls: 'P1: W/S · P2: ↑/↓ · Space to restart',
     color: 'from-sky-500 to-blue-700',
+    image: '/images/pong.png',
     icon: Gamepad2,
+    tag: 'Versus',
   },
   {
     to: '/breakout',
@@ -75,7 +89,9 @@ const games: Array<{
     description: 'Smash every brick, catch the power-ups, and clear the whole wall to level up.',
     controls: 'Arrow keys to move · Space to pause',
     color: 'from-fuchsia-500 to-purple-700',
+    image: '/images/breakout.png',
     icon: Gamepad2,
+    tag: 'Arcade',
   },
   {
     to: '/2048',
@@ -83,7 +99,9 @@ const games: Array<{
     description: 'Slide and merge tiles, chasing that elusive 2048. One wrong move locks you out.',
     controls: 'Arrow keys to slide tiles',
     color: 'from-amber-500 to-orange-700',
+    image: '/images/2048.png',
     icon: Hash,
+    tag: 'Puzzle',
   },
   {
     to: '/minesweeper',
@@ -91,7 +109,9 @@ const games: Array<{
     description: 'Nine-by-nine grid, ten buried bombs. Clear every safe cell in the fastest time.',
     controls: 'Left-click reveal · Right-click flag',
     color: 'from-red-500 to-rose-700',
+    image: '/images/minesweeper.png',
     icon: Bomb,
+    tag: 'Logic',
   },
   {
     to: '/memory',
@@ -99,7 +119,9 @@ const games: Array<{
     description: 'Flip pairs of cards and hunt all 8 matches. Fewer moves, bigger glory.',
     controls: 'Click two cards to compare',
     color: 'from-purple-500 to-indigo-700',
+    image: '/images/memory.png',
     icon: Brain,
+    tag: 'Memory',
   },
   {
     to: '/whack-a-mole',
@@ -107,7 +129,9 @@ const games: Array<{
     description: 'Thirty seconds of pure reflex. The mole gets faster the longer the round lasts.',
     controls: 'Click the mole before it ducks',
     color: 'from-orange-500 to-amber-700',
+    image: '/images/whackamole.png',
     icon: Target,
+    tag: 'Reflex',
   },
   {
     to: '/tictactoe',
@@ -115,7 +139,9 @@ const games: Array<{
     description: 'Three in a row wins the game. Play against the AI or challenge a friend.',
     controls: 'Click any cell to place your mark',
     color: 'from-teal-500 to-emerald-700',
+    image: '/images/tic_tac_toe.png',
     icon: Grid,
+    tag: 'Versus',
   },
   {
     to: '/connect4',
@@ -123,7 +149,9 @@ const games: Array<{
     description: 'Drop discs and outsmart the CPU — first to line up four claims the round.',
     controls: 'Click a column to drop your disc',
     color: 'from-rose-500 to-red-700',
+    image: '/images/connect4.png',
     icon: Dices,
+    tag: 'Strategy',
   },
   {
     to: '/dino',
@@ -131,7 +159,9 @@ const games: Array<{
     description: 'Jump the cacti, duck the birds — a speed-ramping endless dash through the night.',
     controls: 'Space / Up to jump · Down to duck',
     color: 'from-lime-500 to-green-700',
+    image: '/images/dino.png',
     icon: Rabbit,
+    tag: 'Endless',
   },
   {
     to: '/doodle',
@@ -139,7 +169,9 @@ const games: Array<{
     description: 'Bounce up the platforms. Spring pads super-jump, breakable ones vanish!',
     controls: '← → to move · Space to jump',
     color: 'from-pink-500 to-rose-700',
+    image: '/images/doodle.png',
     icon: Cloud,
+    tag: 'Endless',
   },
   {
     to: '/wordle',
@@ -147,7 +179,9 @@ const games: Array<{
     description: 'Crack the hidden 5-letter word in six tries with color-coded hints.',
     controls: 'Type letters · Enter to submit',
     color: 'from-amber-400 to-orange-600',
+    image: '/images/wordle.png',
     icon: Type,
+    tag: 'Word',
   },
   {
     to: '/asteroids',
@@ -155,7 +189,9 @@ const games: Array<{
     description: 'Vector-ship action. Dodge, blast, and hyperspace through the debris field.',
     controls: '← → turn · ↑ thrust · Space shoot · Shift warp',
     color: 'from-slate-400 to-gray-700',
+    image: '/images/asteroids.png',
     icon: Zap,
+    tag: 'Shooter',
   },
   {
     to: '/simon',
@@ -163,7 +199,9 @@ const games: Array<{
     description: 'Watch the pads light up, then repeat the sequence as it grows longer each level.',
     controls: 'Click the pads in order',
     color: 'from-indigo-500 to-purple-700',
+    image: '',
     icon: Music,
+    tag: 'Memory',
   },
   {
     to: '/rock-paper-scissors',
@@ -171,55 +209,110 @@ const games: Array<{
     description: 'Call your move and beat the CPU in a fast countdown duel.',
     controls: 'Pick a hand to lock it in',
     color: 'from-red-400 to-pink-600',
+    image: '',
     icon: Scissors,
+    tag: 'Versus',
   },
 ];
 
 export default function Home() {
   return (
     <div>
-      <section className="text-center py-10">
-        <h1 className="font-display text-4xl md:text-5xl text-cyan-400 mb-4">
-          Welcome to Geordan Arcade for Fun
-        </h1>
-        <p className="text-xl text-gray-400">
-          Pick a cabinet and start playing. {games.length} classic 2D games, zero waiting.
-        </p>
+      {/* Hero */}
+      <section className="text-center py-12 relative">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-cyan-500/10 blur-3xl rounded-full" />
+        </div>
+        <div className="relative">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-sm font-medium mb-6">
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            {games.length} games · zero install · zero waiting
+          </div>
+          <h1 className="font-display text-5xl md:text-6xl mb-4 leading-tight">
+            <span className="text-white">Geordan </span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-500">
+              Arcade
+            </span>
+          </h1>
+          <p className="text-lg text-gray-400 max-w-xl mx-auto">
+            Pick a cabinet and start playing right away. Classic 2D action,
+            brain-benders, and endless runners — all in your browser.
+          </p>
+        </div>
       </section>
 
+      {/* Games grid */}
       <section aria-label="Games" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {games.map((game) => (
           <Link
             key={game.to}
             to={game.to}
-            className="group block rounded-2xl border border-gray-800 bg-gray-900 p-6 transition-transform hover:-translate-y-1 hover:border-gray-700"
+            className="group relative flex flex-col rounded-2xl border border-gray-800 bg-gray-900/80 overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:border-cyan-500/40 hover:shadow-[0_8px_40px_-8px_rgba(0,200,255,0.35)]"
           >
-            <div
-              className={`flex h-32 items-center justify-center rounded-xl bg-gradient-to-br ${game.color}`}
-            >
-              <game.icon className="w-12 h-12 text-white/90" aria-hidden="true" />
+            {/* Cover art */}
+            <div className={`relative h-44 bg-gradient-to-br ${game.color}`}>
+              {game.image ? (
+                <img
+                  src={game.image}
+                  alt={`${game.title} game art`}
+                  loading="lazy"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <game.icon className="w-16 h-16 text-white/80 game-icon" aria-hidden="true" />
+                </div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-transparent to-transparent" />
+              {game.tag && (
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/60 backdrop-blur text-[11px] font-semibold uppercase tracking-wider text-cyan-300 border border-cyan-500/30">
+                  {game.tag}
+                </span>
+              )}
+              <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <span className="flex items-center justify-center w-9 h-9 rounded-full bg-cyan-500 text-gray-950 shadow-lg">
+                  <Play className="w-4 h-4" aria-hidden="true" />
+                </span>
+              </div>
             </div>
-            <h2 className="font-display text-xl mt-4 mb-2 text-white">
-              {game.title}
-            </h2>
-            <p className="text-gray-400 text-sm leading-relaxed mb-3">
-              {game.description}
-            </p>
-            <p className="text-xs text-gray-500 mb-4">{game.controls}</p>
-            <span className="inline-flex items-center gap-1 text-cyan-400 font-medium">
-              Play now <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </span>
+
+            {/* Body */}
+            <div className="flex flex-col flex-1 p-5">
+              <h2 className="font-display text-xl mb-1.5 text-white group-hover:text-cyan-400 transition-colors">
+                {game.title}
+              </h2>
+              <p className="text-gray-400 text-sm leading-relaxed">
+                {game.description}
+              </p>
+              <div className="mt-4 flex items-center justify-between">
+                <p className="text-xs text-gray-500">{game.controls}</p>
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-cyan-400 text-sm font-semibold">
+                Play now
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </span>
+            </div>
           </Link>
         ))}
       </section>
 
-      <section className="mt-10 flex justify-center">
+      {/* Leaderboard CTA */}
+      <section className="mt-12 rounded-2xl border border-gray-800 bg-gray-900/60 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-yellow-500/10 border border-yellow-500/30">
+            <Trophy className="w-6 h-6 text-yellow-400" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="font-display text-lg text-white">Beat the top scores</h2>
+            <p className="text-sm text-gray-400">Check the leaderboard and see if you can take the crown.</p>
+          </div>
+        </div>
         <Link
           to="/leaderboard"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 text-gray-950 font-semibold hover:bg-cyan-400 transition-colors"
         >
-          <Trophy className="w-5 h-5 text-yellow-400" aria-hidden="true" />
           View Leaderboard
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       </section>
     </div>
