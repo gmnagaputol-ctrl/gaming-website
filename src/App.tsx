@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
-import { Home as HomeIcon, Gamepad2, Trophy, Hash, Bomb, Brain, Target, Box, Bird, Rocket, Grid, Dices, Cloud, Type, Rabbit, Zap, Music, Scissors } from 'lucide-react';
+import { Home as HomeIcon, Gamepad2, Trophy, Hash, Bomb, Brain, Target, Box, Bird, Rocket, Grid, Dices, Cloud, Type, Rabbit, Zap, Music, Scissors, Smile, Coins, PawPrint, Circle } from 'lucide-react';
 import AsteroidsGame from './games/AsteroidsGame';
 import SimonGame from './games/SimonGame';
 import RockPaperScissorsGame from './games/RockPaperScissorsGame';
@@ -20,6 +20,11 @@ import DinoRunnerGame from './games/DinoRunnerGame';
 import ConnectFourGame from './games/ConnectFourGame';
 import DoodleJumpGame from './games/DoodleJumpGame';
 import WordleGame from './games/WordleGame';
+import PacmanGame from './games/PacmanGame';
+import SudokuGame from './games/SudokuGame';
+import BlackjackGame from './games/BlackjackGame';
+import FroggerGame from './games/FroggerGame';
+import PinballGame from './games/PinballGame';
 
 const navLinks = [
   { to: '/', label: 'Home', icon: HomeIcon },
@@ -41,6 +46,11 @@ const navLinks = [
   { to: '/asteroids', label: 'Asteroids', icon: Zap },
   { to: '/simon', label: 'Simon', icon: Music },
   { to: '/rock-paper-scissors', label: 'RPS', icon: Scissors },
+  { to: '/pacman', label: 'Pacman', icon: Smile },
+  { to: '/sudoku', label: 'Sudoku', icon: Grid },
+  { to: '/blackjack', label: 'Blackjack', icon: Coins },
+  { to: '/frogger', label: 'Frogger', icon: PawPrint },
+  { to: '/pinball', label: 'Pinball', icon: Circle },
   { to: '/leaderboard', label: 'Scores', icon: Trophy },
 ];
 
@@ -100,6 +110,11 @@ export default function App() {
           <Route path="/asteroids" element={<AsteroidsGame />} />
           <Route path="/simon" element={<SimonGame />} />
           <Route path="/rock-paper-scissors" element={<RockPaperScissorsGame />} />
+          <Route path="/pacman" element={<PacmanGame />} />
+          <Route path="/sudoku" element={<SudokuGame />} />
+          <Route path="/blackjack" element={<BlackjackGame />} />
+          <Route path="/frogger" element={<FroggerGame />} />
+          <Route path="/pinball" element={<PinballGame />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
